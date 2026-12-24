@@ -1,0 +1,22 @@
+{
+	"@metadata": {
+		"authors": ["t7ru"]
+	},
+	"listusers-ext-desc": "A perhaps more delightful [[Special:ListUsers]] experience.",
+	"listusers-ext-groups": "Groups",
+	"listusers-ext-no-group": "No group",
+	"listusers-ext-group-count": "$1 {{PLURAL:$2|user|users}}",
+	"listusers-ext-select-all": "Select all",
+	"listusers-ext-deselect-all": "Deselect all",
+	"listusers-ext-limit": "Items per page:",
+	"listusers-ext-limit-option": "Show $1 items per page",
+	"listusers-ext-username": "Find via username:",
+	"listusers-ext-contributed": "Contributed:",
+	"listusers-ext-contributed-all": "all users",
+	"listusers-ext-contributed-option": "$1 {{PLURAL:$2|time|times}} or more",
+	"listusers-ext-results": "Number of results: $1",
+	"listusers-ext-col-user": "User name",
+	"listusers-ext-col-edits": "Edits",
+	"listusers-ext-col-last-edited": "Last edited",
+	"listusers-ext-rights": "rights"
+}

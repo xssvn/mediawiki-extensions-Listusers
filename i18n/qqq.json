@@ -1,0 +1,22 @@
+{
+	"@metadata": {
+		"authors": ["t7ru"]
+	},
+	"listusers-ext-desc": "{{desc|name=Listusers}}",
+	"listusers-ext-groups": "Label of the group filter and header of the groups column",
+	"listusers-ext-no-group": "Checkbox label for users who are in no user group",
+	"listusers-ext-group-count": "Shown next to a group name.\n* $1 - formatted number of members\n* $2 - number of members, for PLURAL",
+	"listusers-ext-select-all": "Button that checks every group",
+	"listusers-ext-deselect-all": "Button that unchecks every group",
+	"listusers-ext-limit": "Label of the page size dropdown",
+	"listusers-ext-limit-option": "Page size option.\n* $1 - number of items",
+	"listusers-ext-username": "Label of the user name filter, which matches the start of the name",
+	"listusers-ext-contributed": "Label of the minimum edit count dropdown",
+	"listusers-ext-contributed-all": "Minimum edit count option that applies no minimum",
+	"listusers-ext-contributed-option": "Minimum edit count option.\n* $1 - formatted number of edits\n* $2 - number of edits, for PLURAL",
+	"listusers-ext-results": "Heading above the table.\n* $1 - number of matching users",
+	"listusers-ext-col-user": "Table header",
+	"listusers-ext-col-edits": "Table header",
+	"listusers-ext-col-last-edited": "Table header",
+	"listusers-ext-rights": "Link to Special:UserRights, shown after links such as {{msg-mw|contribslink}}"
+}

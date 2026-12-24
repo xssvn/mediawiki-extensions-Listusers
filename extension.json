@@ -1,0 +1,61 @@
+{
+	"name": "Listusers",
+	"version": "1.0.0",
+	"author": ["t7ru"],
+	"descriptionmsg": "listusers-ext-desc",
+	"license-name": "MIT",
+	"type": "specialpage",
+	"requires": {
+		"MediaWiki": ">= 1.47.0"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\Listusers\\": "src/"
+	},
+	"SpecialPages": {
+		"Listusers": {
+			"class": "MediaWiki\\Extension\\Listusers\\SpecialListUsers",
+			"services": [
+				"LinkBatchFactory",
+				"ConnectionProvider",
+				"UserGroupManager",
+				"UserIdentityLookup",
+				"HideUserUtils",
+				"TempUserConfig",
+				"UserLinkRenderer",
+				"ContentLanguage",
+				"UserFactory",
+				"GenderCache"
+			]
+		}
+	},
+	"MessagesDirs": {
+		"Listusers": ["i18n"]
+	},
+	"ResourceFileModulePaths": {
+		"localBasePath": "resources",
+		"remoteExtPath": "Listusers/resources"
+	},
+	"ResourceModules": {
+		"ext.listusers": {
+			"packageFiles": ["listusers.js"],
+			"dependencies": ["mediawiki.util"],
+			"messages": [
+				"listusers-ext-deselect-all",
+				"listusers-ext-select-all"
+			]
+		},
+		"ext.listusers.styles": {
+			"class": "MediaWiki\\ResourceLoader\\CodexModule",
+			"codexStyleOnly": true,
+			"codexComponents": [
+				"CdxButton",
+				"CdxCheckbox",
+				"CdxField",
+				"CdxSelect",
+				"CdxTextInput"
+			],
+			"styles": ["listusers.less"]
+		}
+	},
+	"manifest_version": 2
+}

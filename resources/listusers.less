@@ -1,0 +1,50 @@
+@import 'mediawiki.skin.variables.less';
+
+.listusers-form {
+	padding: @spacing-100;
+	border: @border-subtle;
+	border-radius: @border-radius-base;
+
+	.cdx-field {
+		margin: 0;
+	}
+}
+
+.listusers-groups {
+	.cdx-field__control {
+		display: grid;
+		grid-template-columns: repeat( auto-fill, minmax( 15rem, 1fr ) );
+		gap: @spacing-50 @spacing-100;
+		margin-top: @spacing-75;
+	}
+
+	.cdx-checkbox {
+		margin: 0;
+	}
+
+	small {
+		color: @color-subtle;
+	}
+}
+
+.listusers-toggle {
+	.client-nojs & {
+		display: none;
+	}
+}
+
+.listusers-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: @spacing-100;
+	margin-top: @spacing-100;
+}
+
+.listusers-results[ aria-busy='true' ] {
+	opacity: @opacity-medium;
+}
+
+.cdx-table-pager__col--last_edited small {
+	display: block;
+}

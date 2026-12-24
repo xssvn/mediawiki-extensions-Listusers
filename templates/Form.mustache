@@ -1,0 +1,37 @@
+<form class="listusers-form" action="{{action}}">
+	<input type="hidden" name="title" value="{{title}}">
+	<fieldset class="cdx-field listusers-groups">
+		<legend class="cdx-label"><span class="cdx-label__label"><span class="cdx-label__label__text">{{msg-groups}}</span></span></legend>
+		<button type="button" class="cdx-button listusers-toggle">{{msg-toggle}}</button>
+		<div class="cdx-field__control">
+			{{#groups}}
+			<div class="cdx-checkbox">
+				<div class="cdx-checkbox__wrapper">
+					<input type="checkbox" class="cdx-checkbox__input" id="listusers-group-{{value}}" name="group[]" value="{{value}}"{{#checked}} checked{{/checked}}>
+					<span class="cdx-checkbox__icon"></span>
+					<div class="cdx-checkbox__label cdx-label"><label class="cdx-label__label" for="listusers-group-{{value}}"><span class="cdx-label__label__text">{{name}}</span>{{#id}} <small>{{.}}</small>{{/id}}{{#count}} <small>{{.}}</small>{{/count}}</label></div>
+				</div>
+			</div>
+			{{/groups}}
+		</div>
+	</fieldset>
+	<div class="listusers-filters">
+		<div class="cdx-field">
+			<div class="cdx-label"><label class="cdx-label__label" for="listusers-limit"><span class="cdx-label__label__text">{{msg-limit}}</span></label></div>
+			<select class="cdx-select" id="listusers-limit" name="limit">
+				{{#limits}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/limits}}
+			</select>
+		</div>
+		<div class="cdx-field">
+			<div class="cdx-label"><label class="cdx-label__label" for="listusers-username"><span class="cdx-label__label__text">{{msg-username}}</span></label></div>
+			<div class="cdx-text-input"><input type="text" class="cdx-text-input__input" id="listusers-username" name="username" value="{{username}}"></div>
+		</div>
+		<div class="cdx-field">
+			<div class="cdx-label"><label class="cdx-label__label" for="listusers-edits"><span class="cdx-label__label__text">{{msg-contributed}}</span></label></div>
+			<select class="cdx-select" id="listusers-edits" name="edits">
+				{{#edits}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/edits}}
+			</select>
+		</div>
+		<button class="cdx-button cdx-button--action-progressive cdx-button--weight-primary">{{msg-submit}}</button>
+	</div>
+</form>
