@@ -22,7 +22,6 @@
 				"HideUserUtils",
 				"TempUserConfig",
 				"UserLinkRenderer",
-				"ContentLanguage",
 				"UserFactory",
 				"GenderCache"
 			]

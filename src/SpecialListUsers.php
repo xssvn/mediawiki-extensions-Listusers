@@ -6,7 +6,6 @@ use MediaWiki\Block\HideUserUtils;
 use MediaWiki\Cache\GenderCache;
 use MediaWiki\Html\Html;
 use MediaWiki\Html\TemplateParser;
-use MediaWiki\Language\Language;
 use MediaWiki\Linker\UserLinkRenderer;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Page\LinkBatchFactory;
@@ -30,7 +29,6 @@ class SpecialListUsers extends CoreSpecialListUsers {
 		HideUserUtils $hideUserUtils,
 		private readonly TempUserConfig $tempUserConfig,
 		private readonly UserLinkRenderer $userLinkRenderer,
-		private readonly Language $contentLanguage,
 		private readonly UserFactory $userFactory,
 		private readonly GenderCache $genderCache,
 	) {
@@ -63,7 +61,7 @@ class SpecialListUsers extends CoreSpecialListUsers {
 
 		$options = [ UsersPager::NO_GROUP, ...$allGroups ];
 		$groups = array_values( array_intersect( $options, $groups ) ) ?: $options;
-		$username = $this->contentLanguage->ucfirst( trim( strtr( $username, '_', ' ' ) ) );
+		$username = trim( strtr( $username, '_', ' ' ) );
 		$minEdits = max( 0, $request->getInt( 'edits' ) );
 
 		$pager = new UsersPager(

@@ -26,14 +26,14 @@ use MediaWiki\User\UserIdentity;
 use MediaWiki\User\UserIdentityValue;
 use stdClass;
 use Wikimedia\Rdbms\IConnectionProvider;
-use Wikimedia\Rdbms\IExpression;
 use Wikimedia\Rdbms\IResultWrapper;
-use Wikimedia\Rdbms\LikeValue;
 
 class UsersPager extends CodexTablePager {
 
 	public const NO_GROUP = 'none';
 	public const LIMITS = [ 10, 25, 50 ];
+
+	private static int $shortcutThreshold = 2000;
 
 	/** @inheritDoc */
 	public $mDefaultDirection = IndexPager::DIR_DESCENDING;
@@ -58,6 +58,7 @@ class UsersPager extends CodexTablePager {
 	/** @var string[]|null */
 	private ?array $candidates = null;
 	private bool $neverEdited = false;
+	private ?int $total = null;
 
 	public function __construct(
 		IContextSource $context,
@@ -102,8 +103,9 @@ class UsersPager extends CodexTablePager {
 		$conds = $this->hiddenUserIds ? [ $db->expr( 'user_id', '!=', $this->hiddenUserIds ) ] : [];
 
 		if ( $this->username !== '' ) {
-			$conds[] = $db->expr( 'user_name', IExpression::LIKE,
-				new LikeValue( $this->username, $db->anyString() ) );
+			$name = $db->getType() === 'mysql' ? 'CONVERT(user_name USING utf8mb4)' : 'user_name';
+			$conds[] = "LOWER($name)" .
+				$db->buildLike( $db->anyString(), mb_strtolower( $this->username ), $db->anyString() );
 		}
 		if ( $this->minEdits ) {
 			$conds[] = $db->expr( 'user_editcount', '>=', $this->minEdits );
@@ -129,12 +131,13 @@ class UsersPager extends CodexTablePager {
 	}
 
 	public function getTotal(): int {
-		return (int)$this->mDb->newSelectQueryBuilder()
+		$this->total ??= (int)$this->mDb->newSelectQueryBuilder()
 			->select( 'COUNT(*)' )
 			->from( 'user' )
 			->where( $this->getConds() )
 			->caller( __METHOD__ )
 			->fetchField();
+		return $this->total;
 	}
 
 	/** @inheritDoc */
@@ -162,9 +165,7 @@ class UsersPager extends CodexTablePager {
 
 	/** @inheritDoc */
 	public function reallyDoQuery( $offset, $limit, $order ) {
-		if ( $this->mSort === 'last_edited' && $this->username === '' &&
-			in_array( self::NO_GROUP, $this->groups ?? [ self::NO_GROUP ], true )
-		) {
+		if ( $this->mSort === 'last_edited' && $this->getTotal() > self::$shortcutThreshold ) {
 			$result = $this->doShortcutQuery( (string)$offset, $limit, $order );
 			if ( $result ) {
 				return $result;
@@ -203,7 +204,7 @@ class UsersPager extends CodexTablePager {
 		$actors = [];
 		$end = '';
 		$revisions = $query->fetchResultSet();
-		$enough = $offset === '' && !$this->minEdits ? 3 * $limit : $size;
+		$enough = $offset === '' && !$this->minEdits && $this->username === '' ? 3 * $limit : $size;
 		foreach ( $revisions as $row ) {
 			$actors[$row->rev_actor] = true;
 			$end = $row->rev_timestamp;

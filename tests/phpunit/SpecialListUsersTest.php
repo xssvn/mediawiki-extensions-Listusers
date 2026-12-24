@@ -3,11 +3,13 @@
 namespace MediaWiki\Extension\Listusers\Tests;
 
 use MediaWiki\Context\RequestContext;
+use MediaWiki\Extension\Listusers\UsersPager;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
+use Wikimedia\TestingAccessWrapper;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
@@ -43,6 +45,11 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 				->set( [ 'user_editcount' => $count ] )
 				->where( [ 'user_id' => $user->getId() ] )->caller( __METHOD__ )->execute();
 		}
+	}
+
+	protected function setUp(): void {
+		parent::setUp();
+		TestingAccessWrapper::newFromClass( UsersPager::class )->shortcutThreshold = 0;
 	}
 
 	private function render( array $query = [], ?string $par = null ): string {
@@ -90,6 +97,7 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 			'sort by name' => [
 				[ 'sort' => 'user_name', 'asc' => 1 ], null, [ 'LuAda', 'LuBob', 'LuCid', 'LuDee', 'LuEve' ]
 			],
+			'part of a name in any case' => [ [ 'username' => 'UaD' ], null, [ 'LuAda' ] ],
 			'no match' => [ [ 'username' => 'Lu%' ], null, [] ],
 		];
 	}

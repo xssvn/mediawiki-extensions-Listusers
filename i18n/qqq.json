@@ -10,7 +10,7 @@
 	"listusers-ext-deselect-all": "Button that unchecks every group",
 	"listusers-ext-limit": "Label of the page size dropdown",
 	"listusers-ext-limit-option": "Page size option.\n* $1 - number of items",
-	"listusers-ext-username": "Label of the user name filter, which matches the start of the name",
+	"listusers-ext-username": "Label of the user name filter, which matches any part of the name",
 	"listusers-ext-contributed": "Label of the minimum edit count dropdown",
 	"listusers-ext-contributed-all": "Minimum edit count option that applies no minimum",
 	"listusers-ext-contributed-option": "Minimum edit count option.\n* $1 - formatted number of edits\n* $2 - number of edits, for PLURAL",
