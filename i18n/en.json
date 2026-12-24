@@ -17,6 +17,7 @@
 	"listusers-ext-results": "Number of results: $1",
 	"listusers-ext-col-user": "User name",
 	"listusers-ext-col-edits": "Edits",
+	"listusers-ext-col-joined": "Joined",
 	"listusers-ext-col-last-edited": "Last edited",
 	"listusers-ext-rights": "rights"
 }

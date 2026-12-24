@@ -33,6 +33,11 @@ class UsersPager extends CodexTablePager {
 	public const NO_GROUP = 'none';
 	public const LIMITS = [ 10, 25, 50 ];
 
+	private const EXPRESSIONS = [
+		'edits' => 'COALESCE(user_editcount, 0)',
+		'joined' => "COALESCE(user_registration, '')",
+	];
+
 	private static int $shortcutThreshold = 2000;
 
 	/** @inheritDoc */
@@ -142,7 +147,7 @@ class UsersPager extends CodexTablePager {
 
 	/** @inheritDoc */
 	public function getQueryInfo() {
-		$fields = [ 'user_id', 'user_name', 'actor_id', 'edits' => 'COALESCE(user_editcount, 0)' ];
+		$fields = [ 'user_id', 'user_name', 'actor_id' ] + self::EXPRESSIONS;
 		$conds = $this->getConds();
 		if ( $this->neverEdited ) {
 			$fields['last_edited'] = "''";
@@ -260,12 +265,15 @@ class UsersPager extends CodexTablePager {
 
 	/** @inheritDoc */
 	protected function getOffsetCondsAndSortOptions( $offset, int $limit, bool $order ): array {
-		[ $conds, $options ] = parent::getOffsetCondsAndSortOptions( $offset, $limit, $order );
-		return [ str_replace( 'edits', 'COALESCE(user_editcount, 0)', $conds ), $options ];
+		$indexField = $this->mIndexField;
+		$this->mIndexField = [ self::EXPRESSIONS[$this->mSort] ?? $this->mSort, 'user_id' ];
+		$result = parent::getOffsetCondsAndSortOptions( $offset, $limit, $order );
+		$this->mIndexField = $indexField;
+		return $result;
 	}
 
 	protected function adjustQueryStringOffsets( array &$offsets ): void {
-		foreach ( [ 'edits', 'user_id' ] as $field ) {
+		foreach ( [ self::EXPRESSIONS['edits'], 'user_id' ] as $field ) {
 			if ( isset( $offsets[$field] ) ) {
 				$offsets[$field] = (int)$offsets[$field];
 			}
@@ -293,6 +301,7 @@ class UsersPager extends CodexTablePager {
 			'user_name' => $this->msg( 'listusers-ext-col-user' )->text(),
 			'groups' => $this->msg( 'listusers-ext-groups' )->text(),
 			'edits' => $this->msg( 'listusers-ext-col-edits' )->text(),
+			'joined' => $this->msg( 'listusers-ext-col-joined' )->text(),
 			'last_edited' => $this->msg( 'listusers-ext-col-last-edited' )->text(),
 		];
 	}
@@ -364,6 +373,8 @@ class UsersPager extends CodexTablePager {
 			'user_name' => $this->formatUser( $row ),
 			'groups' => $this->formatGroups( $row ),
 			'edits' => htmlspecialchars( $this->getLanguage()->formatNum( (int)$value ) ),
+			'joined' => $value === '' ? '' :
+				htmlspecialchars( $this->getLanguage()->userDate( $value, $this->getUser() ) ),
 			'last_edited' => $this->formatLastEdit( $row ),
 		};
 	}

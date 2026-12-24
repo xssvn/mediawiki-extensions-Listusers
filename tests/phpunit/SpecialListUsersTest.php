@@ -20,16 +20,16 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
 class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 
 	private const USERS = [
-		'LuAda' => [ [ 'sysop', 'bot' ], 30, '20260103000000' ],
-		'LuBob' => [ [ 'bot' ], 5, '20260105000000' ],
-		'LuCid' => [ [], 100, '20260101000000' ],
-		'LuDee' => [ [], 0, null ],
-		'LuEve' => [ [], 0, null ],
+		'LuAda' => [ [ 'sysop', 'bot' ], 30, '20260103000000', '20250301000000' ],
+		'LuBob' => [ [ 'bot' ], 5, '20260105000000', null ],
+		'LuCid' => [ [], 100, '20260101000000', '20250501000000' ],
+		'LuDee' => [ [], 0, null, '20250501000000' ],
+		'LuEve' => [ [], 0, null, '20250101000000' ],
 	];
 
 	public function addDBDataOnce() {
 		$groupManager = $this->getServiceContainer()->getUserGroupManager();
-		foreach ( self::USERS as $name => [ $groups, $count, $timestamp ] ) {
+		foreach ( self::USERS as $name => [ $groups, $count, $timestamp, $joined ] ) {
 			$user = $this->getServiceContainer()->getUserFactory()->newFromName( $name );
 			$user->addToDatabase();
 			foreach ( $groups as $group ) {
@@ -42,7 +42,10 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 					->where( [ 'rev_id' => $revId ] )->caller( __METHOD__ )->execute();
 			}
 			$this->getDb()->newUpdateQueryBuilder()->update( 'user' )
-				->set( [ 'user_editcount' => $count ] )
+				->set( [
+					'user_editcount' => $count,
+					'user_registration' => $joined ? $this->getDb()->timestamp( $joined ) : null,
+				] )
 				->where( [ 'user_id' => $user->getId() ] )->caller( __METHOD__ )->execute();
 		}
 	}
@@ -93,6 +96,9 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 			'minimum edits' => [ [ 'edits' => 30 ], null, [ 'LuAda', 'LuCid' ] ],
 			'sort by edits' => [
 				[ 'sort' => 'edits', 'desc' => 1 ], null, [ 'LuCid', 'LuAda', 'LuBob', 'LuEve', 'LuDee' ]
+			],
+			'newest first' => [
+				[ 'sort' => 'joined' ], null, [ 'LuDee', 'LuCid', 'LuAda', 'LuEve', 'LuBob' ]
 			],
 			'sort by name' => [
 				[ 'sort' => 'user_name', 'asc' => 1 ], null, [ 'LuAda', 'LuBob', 'LuCid', 'LuDee', 'LuEve' ]
@@ -147,7 +153,7 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 	}
 
 	public static function provideSorts(): array {
-		return [ [ 'last_edited' ], [ 'edits' ], [ 'user_name' ] ];
+		return [ [ 'last_edited' ], [ 'edits' ], [ 'user_name' ], [ 'joined' ] ];
 	}
 
 	public function testGroupsColumn() {

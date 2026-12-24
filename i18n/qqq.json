@@ -17,6 +17,7 @@
 	"listusers-ext-results": "Heading above the table.\n* $1 - number of matching users",
 	"listusers-ext-col-user": "Table header",
 	"listusers-ext-col-edits": "Table header",
+	"listusers-ext-col-joined": "Table header for the registration date",
 	"listusers-ext-col-last-edited": "Table header",
 	"listusers-ext-rights": "Link to Special:UserRights, shown after links such as {{msg-mw|contribslink}}"
 }
