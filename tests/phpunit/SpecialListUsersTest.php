@@ -8,6 +8,7 @@ use MediaWiki\Request\FauxRequest;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Title\Title;
 use MediaWikiIntegrationTestCase;
+use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * @group Database
@@ -177,6 +178,30 @@ class SpecialListUsersTest extends MediaWikiIntegrationTestCase {
 		$html = $this->render( [ 'username' => 'LuBob' ] );
 		$this->assertSame( [ 'LuBob' ], $this->names( $html ) );
 		$this->assertStringNotContainsString( 'Page_of_LuBob', $html );
+	}
+
+	/** @dataProvider provideBlocks */
+	public function testBlockedMarker( string $expiry, array $options, bool $expected ) {
+		$services = $this->getServiceContainer();
+		$this->assertStatusGood( $services->getBlockUserFactory()->newBlockUser(
+			$services->getUserFactory()->newFromName( 'LuDee' ),
+			$this->getTestSysop()->getAuthority(),
+			$expiry, '', $options
+		)->placeBlockUnsafe() );
+		ConvertibleTimestamp::setFakeTime( time() + 7200 );
+
+		$html = $this->render();
+		$this->assertSame( (int)$expected, substr_count( $html, 'class="listusers-blocked"' ) );
+		$this->assertSame( $expected, str_contains( $html, '(listusers-blocked: LuDee)' ) );
+	}
+
+	public static function provideBlocks(): array {
+		return [
+			'infinite' => [ 'infinity', [], true ],
+			'temporary' => [ '1 day', [], true ],
+			'expired' => [ '1 hour', [], false ],
+			'partial' => [ 'infinity', [ 'isPartial' => true, 'isCreateAccountBlocked' => true ], false ],
+		];
 	}
 
 	public function testHiddenUserIsExcluded() {

@@ -42,6 +42,8 @@ class UsersPager extends CodexTablePager {
 	private array $users = [];
 	/** @var array<int,array<string,UserGroupMembership>> */
 	private array $memberships = [];
+	/** @var array<int,true> */
+	private array $blocked = [];
 	/** @var array<int,stdClass> */
 	private array $lastEdits = [];
 	/** @var array<string,array<string,string>> */
@@ -327,6 +329,18 @@ class UsersPager extends CodexTablePager {
 			}
 		}
 
+		$this->blocked = array_fill_keys( $this->mDb->newSelectQueryBuilder()
+			->select( 'bt_user' )
+			->from( 'block_target' )
+			->join( 'block', null, 'bl_target = bt_id' )
+			->where( [
+				'bt_user' => $userIds,
+				'bl_sitewide' => 1,
+				$this->mDb->expr( 'bl_expiry', '>=', $this->mDb->timestamp() ),
+			] )
+			->caller( __METHOD__ )
+			->fetchFieldValues(), true );
+
 		$edits = $this->mDb->newSelectQueryBuilder()
 			->select( [ 'actor_id', 'rev_id', 'rev_timestamp', 'page_namespace', 'page_title' ] )
 			->from( 'actor' )
@@ -410,7 +424,11 @@ class UsersPager extends CodexTablePager {
 		}
 
 		return $this->userLinkRenderer->userLink( $user, $this->getContext() ) .
-			Linker::renderUserToolLinksArray( $tools, false );
+			Linker::renderUserToolLinksArray( $tools, false ) .
+			( isset( $this->blocked[$user->getId()] )
+				? ' ' . Html::element( 'span', [ 'class' => 'listusers-blocked' ],
+					$this->msg( 'listusers-blocked', $name )->text() )
+				: '' );
 	}
 
 	private function formatLastEdit( stdClass $row ): string {
